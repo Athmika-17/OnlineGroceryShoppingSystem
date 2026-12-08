@@ -1,0 +1,141 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FreshMart - Admin Dashboard</title>
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+    <header class="admin-header">
+        <h1>🥬 FreshMart Admin</h1>
+
+        <div>
+            <a href="index.html">View Store</a>
+            <button id="logout-button" class="primary-button" type="button">
+                Logout
+            </button>
+        </div>
+    </header>
+
+    <main class="admin-container">
+        <h2>Admin Dashboard</h2>
+        <p>Welcome, <span id="admin-username">Admin</span>! Manage your grocery store and customer orders.</p>
+
+        <section class="stats">
+            <div class="stat-card">
+                <h3>Total Products</h3>
+                <p id="total-products">0</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Total Orders</h3>
+                <p id="total-orders">0</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Pending Orders</h3>
+                <p id="pending-orders">0</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Total Sales</h3>
+                <p id="total-sales">₹0</p>
+            </div>
+        </section>
+
+        <section class="admin-section">
+            <h2>Manage Products</h2>
+
+            <button id="show-product-form" class="primary-button">
+                + Add New Product
+            </button>
+
+            <div id="product-form-container" hidden>
+                <h3 id="product-form-title">Add Product</h3>
+
+                <form id="product-form">
+                    <input type="hidden" id="product-id">
+
+                    <label for="product-name">Product Name</label>
+                    <input type="text" id="product-name" required>
+
+                    <label for="product-description">Description</label>
+                    <textarea id="product-description"></textarea>
+
+                    <label for="product-category">Category</label>
+                    <select id="product-category" required>
+                        <option value="Fruits">Fruits</option>
+                        <option value="Vegetables">Vegetables</option>
+                        <option value="Dairy">Dairy</option>
+                        <option value="Grains">Grains</option>
+                        <option value="Grocery">Grocery</option>
+                    </select>
+
+                    <label for="product-price">Price (₹)</label>
+                    <input type="number" id="product-price" min="0" step="0.01" required>
+
+                    <label for="product-stock">Stock</label>
+                    <input type="number" id="product-stock" min="0" required>
+
+                    <label for="product-unit">Unit</label>
+                    <input type="text" id="product-unit" value="kg" required>
+
+                    <button type="submit" class="primary-button">Save Product</button>
+                    <button type="button" id="cancel-product-form" class="secondary-button">Cancel</button>
+                </form>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Stock</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-products">
+                        <tr><td colspan="5">Loading products...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="admin-section">
+            <h2>Manage Customer Orders</h2>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Mobile</th>
+                            <th>Items</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Update Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-orders">
+                        <tr><td colspan="7">Loading orders...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <p id="admin-message"></p>
+    </main>
+
+    <footer>
+        <p>© 2026 FreshMart Admin Dashboard</p>
+    </footer>
+
+    <script src="js/admin.js"></script>
+</body>
+</html>
