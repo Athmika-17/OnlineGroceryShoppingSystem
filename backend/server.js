@@ -7,12 +7,22 @@ require("dotenv").config();
 const productRoutes = require("./routes/productRoutes");
 const orderRoutes = require("./routes/orderRoutes");
 const adminAuthRoutes = require("./routes/adminAuthRoutes");
+const userAuthRoutes = require("./routes/userAuthRoutes");
 const adminAuth = require("./middleware/adminAuth");
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
+
+// Fail fast with a helpful message when required configuration is missing.
+if (!process.env.MONGO_URI || !process.env.JWT_SECRET) {
+    console.error(
+        "Missing required configuration.\n" +
+        "Create backend/.env (copy backend/.env.example) and set MONGO_URI and JWT_SECRET."
+    );
+    process.exit(1);
+}
 
 // Home
 app.get("/", (req, res) => {
@@ -32,6 +42,9 @@ app.get("/api/health", (req, res) => {
 
 // Admin login
 app.use("/api/admin", adminAuthRoutes);
+
+// Customer accounts (register, login, profile)
+app.use("/api/users", userAuthRoutes);
 
 // Protect product management operations
 app.post("/api/products", adminAuth);

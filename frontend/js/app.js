@@ -1,10 +1,117 @@
 
-const API_URL = "http://localhost:5000/api/products";
-const ORDER_URL = "http://localhost:5000/api/orders";
+const API_BASE = "http://localhost:5000";
+const API_URL = `${API_BASE}/api/products`;
+const ORDER_URL = `${API_BASE}/api/orders`;
 
 let allProducts = [];
 let cart = JSON.parse(localStorage.getItem("groceryCart")) || [];
 let selectedCategory = "All";
+
+// ======================================
+// CUSTOMER SESSION
+// ======================================
+
+function getUserToken() {
+    return localStorage.getItem("userToken");
+}
+
+function getStoredUser() {
+    try {
+        return JSON.parse(localStorage.getItem("user"));
+    } catch (error) {
+        return null;
+    }
+}
+
+function clearUserSession() {
+    localStorage.removeItem("userToken");
+    localStorage.removeItem("user");
+}
+
+function renderAccountArea() {
+    const area = document.getElementById("account-area");
+    if (!area) return;
+
+    const user = getStoredUser();
+
+    if (getUserToken() && user) {
+        const firstName = String(user.name || "there").split(" ")[0];
+
+        area.innerHTML = `
+            <span class="account-name">Hi, ${escapeHTML(firstName)}</span>
+            <button type="button" class="logout-link" id="logout-button">
+                Logout
+            </button>
+        `;
+
+        document.getElementById("logout-button").addEventListener(
+            "click",
+            logoutUser
+        );
+
+    } else {
+        area.innerHTML = `
+            <a href="login.html" class="account-link">👤 Login / Sign Up</a>
+        `;
+    }
+}
+
+function logoutUser() {
+    clearUserSession();
+    renderAccountArea();
+
+    ["customer-name", "customer-phone", "customer-address"].forEach(id => {
+        const field = document.getElementById(id);
+        if (field) field.value = "";
+    });
+}
+
+// Fill delivery details from the logged-in account (only when empty).
+function prefillCheckout() {
+    const user = getStoredUser();
+
+    if (!getUserToken() || !user) return;
+
+    const nameInput = document.getElementById("customer-name");
+    const phoneInput = document.getElementById("customer-phone");
+    const addressInput = document.getElementById("customer-address");
+
+    if (nameInput && !nameInput.value) nameInput.value = user.name || "";
+    if (phoneInput && !phoneInput.value) phoneInput.value = user.phone || "";
+    if (addressInput && !addressInput.value) addressInput.value = user.address || "";
+}
+
+// Confirm the saved token still belongs to a real account.
+async function validateUserSession() {
+    const token = getUserToken();
+    if (!token) return;
+
+    try {
+        const response = await fetch(`${API_BASE}/api/users/me`, {
+            headers: {
+                "Authorization": `Bearer ${token}`
+            }
+        });
+
+        if (response.status === 401 || response.status === 403) {
+            clearUserSession();
+            renderAccountArea();
+            return;
+        }
+
+        if (!response.ok) return;
+
+        const data = await response.json();
+
+        if (data.user) {
+            localStorage.setItem("user", JSON.stringify(data.user));
+            renderAccountArea();
+            prefillCheckout();
+        }
+    } catch (error) {
+        console.warn("Unable to verify account session.", error);
+    }
+}
 
 // ======================================
 // ELEMENTS
@@ -384,11 +491,17 @@ async function placeOrder(event) {
 
         message.textContent = "Processing your order...";
 
+        const headers = {
+            "Content-Type": "application/json"
+        };
+
+        if (getUserToken()) {
+            headers.Authorization = `Bearer ${getUserToken()}`;
+        }
+
         const response = await fetch(ORDER_URL, {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
+            headers,
             body: JSON.stringify(orderData)
         });
 
@@ -479,5 +592,8 @@ document.getElementById("checkout-form").addEventListener(
 // ======================================
 
 updateCartCount();
+renderAccountArea();
+prefillCheckout();
+validateUserSession();
 loadProducts();
 initializeSlider();

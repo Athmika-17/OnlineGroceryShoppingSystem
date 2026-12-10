@@ -6,7 +6,8 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node server.js",
-    "dev": "nodemon server.js"
+    "dev": "nodemon server.js",
+    "dev:local": "node devServer.js"
   },
   "keywords": [],
   "author": "",
@@ -21,6 +22,7 @@
     "mongoose": "^9.13.2"
   },
   "devDependencies": {
+    "mongodb-memory-server": "^12.0.0",
     "nodemon": "^3.1.14"
   }
 }

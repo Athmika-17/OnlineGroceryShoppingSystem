@@ -4,11 +4,12 @@ const mongoose = require("mongoose");
 
 const Order = require("../models/Order");
 const Product = require("../models/Product");
+const userAuth = require("../middleware/userAuth");
 
 const router = express.Router();
 
-// Place a new order
-router.post("/", async (req, res) => {
+// Place a new order (logged-in customers get the order linked to their account)
+router.post("/", userAuth.optional, async (req, res) => {
     try {
         const { customerName, phone, address, items } = req.body;
 
@@ -74,6 +75,7 @@ router.post("/", async (req, res) => {
         }
 
         const order = await Order.create({
+            userId: req.user ? req.user.id : null,
             customerName: customerName.trim(),
             phone: phone.trim(),
             address: address.trim(),
@@ -99,6 +101,25 @@ router.post("/", async (req, res) => {
         res.status(500).json({
             success: false,
             message: "Unable to place order."
+        });
+    }
+});
+
+// Get orders belonging to the logged-in customer
+router.get("/mine", userAuth, async (req, res) => {
+    try {
+        const orders = await Order.find({ userId: req.user.id })
+            .sort({ createdAt: -1 });
+
+        res.json({
+            success: true,
+            orders
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: "Unable to fetch your orders."
         });
     }
 });
